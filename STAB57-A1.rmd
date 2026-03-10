@@ -1,0 +1,190 @@
+---
+title: "STAB57 A1"
+author: "Kaiser De Morgan"
+date: "2026-03-08"
+output: html_document
+---
+
+a) Calculate the population mean (µ) and print/show the value.
+```{r}
+X=c(3, 6, 9, 12, 15, 18, 21, 24, 27, 30)
+populationMean = sum(X) / 10
+print(populationMean)
+```
+
+b) Computing the population variance (σ^2) using the formula and print/show the value.
+```{r}
+populationVariance = sum((X - populationMean)^2)/10
+print(populationVariance)
+```
+
+c)  Suppose you are taking samples (of size 4) from this population with replacement. Think of every possible way that you could have a sample of size 4 with replacement from this population. (hint: there will be 10 ∗ 10 ∗ 10 ∗ 10 = 10000 possible combinations)
+```{r}
+d=expand.grid(X,X,X,X)
+print(head(d))
+```
+d) For each of these samples of size 4, calculate the sample mean and record it (either as a new object in R or as a new column if you are using excel; no need to print all the values). Lets call this new column X_bar. So you should have 10000 values in this column.
+```{r}
+X_bar = apply(d, 1, mean)
+d = cbind(d, X_bar)
+print(head(d))
+```
+e)You should have noticed that the values in the X_bar column are repetitive. Construct a frequency table based on the column X_bar. [i.e. write down which values showed up how many times]. Now using the frequencies (also known as counts) calculate proportion of each of those repeated values. [code hint: table() and prop.table()]
+```{r}
+frequency_X_bar = prop.table(table(d$X_bar))
+print(frequency_X_bar)
+```
+f)Plot these proportions against the values and (optional) connect the points to form a curve. Does the shape of this plot look like any known distribution? Name the distribution. [code hint: look at the documentation of plot()]
+```{r}
+plot(frequency_X_bar, type="l")
+```
+As it can be seen, this plot closely resembles the normal distribution
+
+g) Using the table of proportions[from part(e)] or otherwise, calculate the mean of these 10000 numbers (values under X_bar) and compare it to your answer of 1(a)
+```{r}
+sampleMean = sum(X_bar) / 10000
+print(sampleMean)
+```
+
+As we can see, the answer is identical to the answer from 1a), albeit, there was most likely rounding of the decimal places that happened behind the scenes, but regardless, the sample mean is really close/is the population mean.
+
+h) Using the table of proportions[from part(e)] or otherwise, calculate the variance of these 10000 numbers. Use the population variance formula (i.e. divide by 10000, not 9999). What is the relationship of this answer to your answer of 1(b)?
+```{r}
+sampleVariance = sum((X_bar - sampleMean)^2)/ 10000
+print(sampleVariance)
+```
+As we can, see, given our sample size is 4, taking our population variance 74.25 / 4 = 18.5625, which closely resembles the variance across our means.
+
+i) Which theorem did you demonstrate empirically in part f, g and h? Justify briefly.
+
+The theorem demonstrated was the Law of Large Numbers, where as your sample size tends to infinity, the sample mean converges to the population mean. Although we did not have an infinite number of sample means, we did have  a "Large Number" (i.e 10000), and showed that when we computed the sample mean of these 10000 samples, the mean became extremely close to our population mean. Given a large enough sample, the variance also approached the expected σ^2/n.
+
+2
+
+a) By calculating (numerically, using the 10000 different values) Bias[S^2] and Bias[σ^2], check the unbiasedness of these two estimators.
+```{r}
+### Here I start my defining my biased and unbiased estimators
+unbiased=function(y)
+{
+  sample_var = (1/3)*sum((y-mean(y))^2)
+  return(sample_var)
+}
+
+biased=function(y)
+{
+  sample_var = (1/4)*sum((y-mean(y))^2)
+  return(sample_var)
+}
+
+### Applying my variances to the data frame
+unbiasedVariance = apply(d, 1, FUN = unbiased)
+biasedVariance = apply(d, 1, FUN = biased)
+```
+
+The head of the unbiased estimator vector
+```{r}
+print(head(unbiasedVariance))
+```
+
+The head of the biased estimator vector
+```{r}
+print(head(biasedVariance))
+```
+
+Computing the bias of each estimator
+```{r}
+meanOfUnBiased = mean(unbiasedVariance)
+meanOfBiased = mean(biasedVariance)
+bias_from_n_minus_1 = meanOfUnBiased - populationVariance
+bias_from_n = meanOfBiased - populationVariance
+```
+
+Seeing how much bias we have from each estimator
+```{r}
+print(bias_from_n_minus_1)
+print(bias_from_n)
+```
+As we can see, S^2 has a bias of 0, confirming it is an unbiased estimator of the population variance. The other estimator has a bias of a non zero number, so it is an biased estimator of the population variance.
+
+b) By calculating the variance and MSE of these two estimators (make sure to print them individually), comment on the relative accuracy of these two estimators (i.e. which one is a better estimator?).
+
+```{r}
+varianceOfUnbiased = sum((X - meanOfUnBiased)^2)/10000
+varianceOfBiased = sum((X - meanOfBiased)^2)/10000
+
+MSEofUnbiased = varianceOfUnbiased + (bias_from_n_minus_1)^2
+MSEofBiased = varianceOfBiased + (bias_from_n)^2
+```
+Now to see the values
+```{r}
+print(MSEofUnbiased)
+print(MSEofBiased)
+```
+As seen, S^2 attains a smaller value MSE value than the other estimator, as the goal of estimator is to minimize the MSE, we can conclude that S^2 is the more accurate estimator of the population variance.
+
+3.
+
+a) When n=2, Xi ~ Unif[0, 5]
+```{r}
+sample_unif=function()
+{
+  s=runif(2, 0, 5)
+  return(mean(s))
+}
+X_bar=replicate(10000, sample_unif())
+plot(density(X_bar))
+```
+
+b) When n=5, Xi ~ Unif[0, 5]
+
+```{r}
+sample_unif=function()
+{
+  s=runif(5, 0, 5)
+  return(mean(s))
+}
+X_bar=replicate(10000, sample_unif())
+plot(density(X_bar))
+```
+
+c) When n=5, Xi ~ χ²(1)
+
+```{r}
+sample_chisq=function()
+{
+  s=rchisq(5, 1)    
+  return(mean(s))
+}
+X_bar=replicate(10000, sample_chisq())
+plot(density(X_bar))
+```
+
+d) When n=60, Xi ~ χ²(1)
+
+```{r}
+sample_chisq=function()
+{
+  s=rchisq(60, 1)    
+  return(mean(s))
+}
+X_bar=replicate(10000, sample_chisq())
+plot(density(X_bar))
+
+```
+
+e) When n=5, Xi ~ χ²(60)
+
+```{r}
+sample_chisq=function()
+{
+  s=rchisq(5, 60)    
+  return(mean(s))
+}
+X_bar=replicate(10000, sample_chisq())
+plot(density(X_bar))
+```
+
+
+f) CLT says for large n, X¯ converges(in distribution) to a Normal distribution. By comparing your graphs from parts (a) to (e), can you comment on how large n has to be [this question is not asking for a fixed “n” value] in order for X¯ to converge to a Normal distribution? What role the skewness* of the original distributions (Unif[0, 5], χ²(1) and χ²(60)) play here?
+
+It seems so that for the uniform distribution, once we have a number of samples greater than or equal to the max, the distribution starts to take form the the Normal Distribution. For the Chi-Square distribution, if we have a lower degrees of freedom, we need substantially more samples in order for CLT to kick in, as we can see comparing d) and e). Since at a lower degrees of freedom, the Chi Square distribution is more skewed, can we say that skewness affects the rate it takes for CLT to become recognizable, and that much more samples are needed compared to a Chi-Square disribution with a higher degree of freedom.
